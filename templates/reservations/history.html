@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}予約履歴 - 名古屋グルメ金鯱{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-4">📜 予約履歴</h2>
+
+{% for r in reservations %}
+<div class="card mb-3 p-3">
+  <div class="d-flex gap-3 align-items-center">
+    <div class="flex-grow-1">
+      <a href="{% url 'shops:detail' r.shop.pk %}"
+         class="fw-bold text-decoration-none text-dark">
+        {{ r.shop.name }}
+      </a>
+      <div class="text-muted small">
+        {{ r.reserved_at|date:"Y年n月j日 H:i" }} / {{ r.people_count }}名
+      </div>
+    </div>
+    <span class="badge {% if r.status == 1 %}bg-danger{% else %}bg-secondary{% endif %}">
+      {{ r.get_status_display }}
+    </span>
+    <a href="{% url 'reservations:detail' r.pk %}"
+       class="btn btn-sm btn-outline-secondary">
+      詳細
+    </a>
+  </div>
+</div>
+
+{% empty %}
+<p class="text-muted text-center py-4">履歴はありません</p>
+{% endfor %}
+
+<a href="{% url 'mypage:top' %}" class="btn btn-outline-secondary btn-sm mt-2">
+  マイページへ
+</a>
+{% endblock %}

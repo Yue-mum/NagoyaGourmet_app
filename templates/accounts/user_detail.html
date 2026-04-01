@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}会員情報 - 名古屋グルメ金鯱{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h2 class="fw-bold mb-4">📋 会員情報</h2>
+    <div class="card p-4">
+      <table class="table table-borderless mb-4">
+        <tr>
+          <th class="text-muted small" style="width:35%">氏名</th>
+          <td class="fw-bold">{{ user.name }}</td>
+        </tr>
+        <tr>
+          <th class="text-muted small">メールアドレス</th>
+          <td>{{ user.email }}</td>
+        </tr>
+        <tr>
+          <th class="text-muted small">電話番号</th>
+          <td>{{ user.phone|default:'-' }}</td>
+        </tr>
+        <tr>
+          <th class="text-muted small">会員種別</th>
+          <td>
+            {% if user.is_paid %}
+            <span class="badge bg-warning text-dark">⭐ 有料会員</span>
+            {% else %}
+            <span class="badge bg-secondary">無料会員</span>
+            {% endif %}
+          </td>
+        </tr>
+        <tr>
+          <th class="text-muted small">登録日</th>
+          <td>{{ user.date_joined|date:"Y年n月j日" }}</td>
+        </tr>
+      </table>
+
+      <div class="d-flex gap-2">
+        <a href="{% url 'mypage:user_edit' %}" class="btn btn-warning btn-sm">
+          編集する
+        </a>
+        <a href="{% url 'mypage:top' %}" class="btn btn-outline-secondary btn-sm">
+          マイページへ戻る
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

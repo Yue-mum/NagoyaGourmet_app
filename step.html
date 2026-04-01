@@ -1,0 +1,12 @@
+{#
+    Djangoのフォームとビューの関係
+    1. ブラウザが /accounts/signup/ にアクセス（GETリクエスト）
+    2. views.py の SignupView.get() が呼び出される
+    3. SignupForm（空のフォーム）をテンプレートに渡してHTMLを返す
+    4. ユーザーがフォームに入力して登録するボタンを押す（POSTリクエスト）
+    5. views.py の SignupView.post() が呼び出される
+    6. SignupForm(request.POST)でユーザーの入力をバリデーションする
+    7. 成功ならユーザーを作成してメール認証の案内ページへリダイレクトする。失敗ならエラーを表示してフォームを再表示する
+    
+    
+    #}

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}店舗一覧 - 名古屋グルメ金鯱{% endblock %}
+{% load static %}
+{% block content %}
+
+<!-- 検索フォーム -->
+<form method="get" class="mb-4">
+  <div class="row g-2 align-items-end">
+
+    <div class="col-md-4">
+      <label class="form-label small fw-bold">キーワード</label>
+      <input
+        type="text"
+        name="q"
+        value="{{ q }}"
+        class="form-control"
+        placeholder="店舗名で検索"
+      >
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label small fw-bold">カテゴリ</label>
+      <select name="category" class="form-select">
+        <option value="">すべて</option>
+        {% for cat in categories %}
+        <option
+          value="{{ cat.pk }}"
+          {% if selected_category == cat.pk|stringformat:'s' %}selected{% endif %}
+        >
+          {{ cat.name }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label small fw-bold">エリア</label>
+      <select name="area" class="form-select">
+        <option value="">すべて</option>
+        {% for val, label in area_choices %}
+        <option
+          value="{{ val }}"
+          {% if selected_area == val %}selected{% endif %}
+        >
+          {{ label }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label small fw-bold">予算</label>
+      <select name="budget" class="form-select">
+        <option value="">指定なし</option>
+        {% for val, label in budget_choices %}
+        <option
+          value="{{ val }}"
+          {% if selected_budget == val|stringformat:'s' %}selected{% endif %}
+        >
+          {{ label }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label small fw-bold">並び替え</label>
+      <select name="sort" class="form-select">
+        <option value="-created_at" {% if sort == '-created_at' %}selected{% endif %}>新着順</option>
+        <option value="-avg_rating" {% if sort == '-avg_rating' %}selected{% endif %}>評価順</option>
+        <option value="budget"      {% if sort == 'budget'      %}selected{% endif %}>予算が安い順</option>
+        <option value="-budget"     {% if sort == '-budget'     %}selected{% endif %}>予算が高い順</option>
+      </select>
+    </div>
+
+  </div>
+
+  <div class="mt-3 d-flex gap-2">
+    <button type="submit" class="btn btn-dark px-4">絞り込む</button>
+    <a href="{% url 'shops:list' %}" class="btn btn-outline-secondary">リセット</a>
+  </div>
+</form>
+
+<!-- 件数表示 -->
+<p class="text-muted small mb-3">{{ shops|length }} 件見つかりました</p>
+
+<!-- 店舗カード一覧 -->
+<div class="row g-4">
+  {% for shop in shops %}
+  <div class="col-md-4 col-sm-6">
+    <a href="{% url 'shops:detail' shop.pk %}" class="text-decoration-none text-dark">
+    <div class="card h-100">
+
+      <!-- 店舗画像 -->
+      {% if shop.image %}
+      <img src="{{ shop.image.url }}" class="card-img-top" style="height:200px;object-fit:cover;" alt="{{ shop.name }}">
+      {% else %}
+      <div class="bg-light d-flex align-items-center justify-content-center" style="height:200px;">
+        <img src="{% static 'img/金鯱.png' %}" alt="店舗画像なし" class="placeholder-icon-lg">
+      </div>
+      {% endif %}
+
+      <div class="card-body">
+        <!-- カテゴリバッジ -->
+        {% if shop.category %}
+        <span class="badge bg-warning text-dark mb-1">{{ shop.category.name }}</span>
+        {% endif %}
+
+        <h5 class="card-title fw-bold">{{ shop.name }}</h5>
+        <p class="card-text text-muted small">{{ shop.description|truncatechars:60 }}</p>
+      </div>
+
+      <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+        <!-- 評価 -->
+        <span class="text-warning small">
+          {% with rating=shop.avg_rating %}
+          {% if rating %}
+            ★{{ rating }}
+            <span class="text-muted">({{ shop.review_count }}件)</span>
+          {% else %}
+            <span class="text-muted">レビューなし</span>
+          {% endif %}
+          {% endwith %}
+        </span>
+        <!-- 予算 -->
+        <span class="text-muted small">〜¥{{ shop.budget }}</span>
+      </div>
+
+    </div>
+    </a>
+  </div>
+  {% empty %}
+  <div class="col-12 text-center py-5">
+    <p class="text-muted">条件に合う店舗が見つかりませんでした。</p>
+    <a href="{% url 'shops:list' %}" class="btn btn-outline-secondary">条件をリセット</a>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}カテゴリ管理{% endblock %}
+{% block page_title %}カテゴリ管理{% endblock %}
+{% block nav_category %}active{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'admin_panel:category_create' %}"
+   class="btn btn-sm mb-3"
+   style="background:#c8952a; color:#fff;">
+  <i class="bi bi-plus"></i> 新規登録
+</a>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>カテゴリ名</th>
+          <th>店舗数</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cat in categories %}
+        <tr>
+          <td class="text-muted small">{{ cat.pk }}</td>
+          <td class="fw-bold">{{ cat.name }}</td>
+          <td class="small text-muted">
+            {{ cat.shop_set.count }}店舗
+          </td>
+          <td>
+            <a href="{% url 'admin_panel:category_edit' cat.pk %}"
+               class="btn btn-sm btn-outline-secondary me-1">
+              編集
+            </a>
+            <!-- 削除はモーダルで確認する -->
+            <button
+              class="btn btn-sm btn-outline-danger"
+              data-bs-toggle="modal"
+              data-bs-target="#deleteModal{{ cat.pk }}"
+            >
+              削除
+            </button>
+          </td>
+        </tr>
+
+        <!-- カテゴリごとに削除確認モーダルを用意する -->
+        <div class="modal fade" id="deleteModal{{ cat.pk }}" tabindex="-1">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">削除確認</h5>
+              </div>
+              <div class="modal-body">
+                「{{ cat.name }}」を削除しますか？<br>
+                {% if cat.shop_set.count > 0 %}
+                <span class="text-danger small">
+                  ⚠️ このカテゴリに紐づく {{ cat.shop_set.count }}件の店舗から
+                  カテゴリが外れます。
+                </span>
+                {% endif %}
+              </div>
+              <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">
+                  キャンセル
+                </button>
+                <form method="post"
+                      action="{% url 'admin_panel:category_delete' cat.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger">削除する</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {% empty %}
+        <tr>
+          <td colspan="4" class="text-center text-muted py-4">
+            カテゴリがありません
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

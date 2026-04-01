@@ -1,0 +1,86 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}店舗一覧{% endblock %}
+{% block page_title %}店舗一覧{% endblock %}
+{% block nav_shop %}active{% endblock %}
+
+{% block content %}
+
+<!-- 検索バー -->
+<div class="card p-3 mb-3">
+  <form method="get" class="d-flex gap-2 align-items-center">
+    <input
+      type="text" name="q" value="{{ q }}"
+      class="form-control" style="max-width:280px;"
+      placeholder="店舗名で検索"
+    >
+    <button class="btn btn-outline-secondary btn-sm">検索</button>
+    <a href="{% url 'admin_panel:shop_list' %}" class="btn btn-outline-secondary btn-sm">
+      リセット
+    </a>
+    <a href="{% url 'admin_panel:shop_create' %}"
+       class="btn btn-sm ms-auto"
+       style="background:#c8952a; color:#fff;">
+      <i class="bi bi-plus"></i> 新規登録
+    </a>
+  </form>
+</div>
+
+<!-- 店舗テーブル -->
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>店舗名</th>
+          <th>カテゴリ</th>
+          <th>エリア</th>
+          <th>予算</th>
+          <th>公開状態</th>
+          <th>登録日</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for shop in shops %}
+        <tr>
+          <td class="text-muted small">{{ shop.pk }}</td>
+          <td class="fw-bold small">
+            {% if shop.image %}
+            <img
+              src="{{ shop.image.url }}"
+              style="width:36px; height:28px; object-fit:cover; border-radius:4px;"
+              class="me-2" alt=""
+            >
+            {% endif %}
+            {{ shop.name }}
+          </td>
+          <td class="small">{{ shop.category.name|default:'-' }}</td>
+          <td class="small">{{ shop.get_area_display }}</td>
+          <td class="small">¥{{ shop.budget }}</td>
+          <td>
+            {% if shop.status == 0 %}
+            <span class="badge-open">公開</span>
+            {% else %}
+            <span class="badge-closed">非公開</span>
+            {% endif %}
+          </td>
+          <td class="small text-muted">{{ shop.created_at|date:"Y/m/d" }}</td>
+          <td>
+            <a href="{% url 'admin_panel:shop_detail' shop.pk %}"
+               class="btn btn-sm btn-outline-secondary">
+              詳細
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="text-center text-muted py-4">店舗がありません</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

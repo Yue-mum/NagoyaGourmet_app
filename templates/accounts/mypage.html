@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}マイページ - 名古屋グルメ金鯱{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-4">👤 マイページ</h2>
+
+<!-- ユーザー情報カード -->
+<div class="card p-4 mb-4 d-flex flex-row align-items-center gap-3">
+  <div
+    class="rounded-circle bg-warning d-flex align-items-center justify-content-center fw-bold text-white"
+    style="width:60px; height:60px; font-size:1.5rem; flex-shrink:0;"
+  >
+    {{ user.name|first }}
+  </div>
+  <div>
+    <h5 class="fw-bold mb-0">{{ user.name }}</h5>
+    <p class="text-muted small mb-1">{{ user.email }}</p>
+    {% if user.is_paid %}
+    <span class="badge bg-warning text-dark">⭐ 有料会員</span>
+    {% else %}
+    <span class="badge bg-secondary">無料会員</span>
+    {% endif %}
+  </div>
+</div>
+
+<!-- メニューカード -->
+<div class="row g-3">
+
+  <div class="col-6 col-md-3">
+    <a href="{% url 'mypage:user_detail' %}"
+       class="card p-3 text-center text-decoration-none text-dark h-100">
+      <div style="font-size:2rem;">📋</div>
+      <div class="small fw-bold mt-1">会員情報</div>
+    </a>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <a href="{% url 'reservations:list' %}"
+       class="card p-3 text-center text-decoration-none text-dark h-100">
+      <div style="font-size:2rem;">📅</div>
+      <div class="small fw-bold mt-1">予約確認</div>
+    </a>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <a href="{% url 'reservations:reservation_history' %}"
+       class="card p-3 text-center text-decoration-none text-dark h-100">
+      <div style="font-size:2rem;">📜</div>
+      <div class="small fw-bold mt-1">予約履歴</div>
+    </a>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <a href="{% url 'favorites:list' %}"
+       class="card p-3 text-center text-decoration-none text-dark h-100">
+      <div style="font-size:2rem;">❤️</div>
+      <div class="small fw-bold mt-1">お気に入り</div>
+    </a>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <a href="{% url 'payments:card_info' %}"
+       class="card p-3 text-center text-decoration-none text-dark h-100">
+      <div style="font-size:2rem;">💳</div>
+      <div class="small fw-bold mt-1">カード情報</div>
+    </a>
+  </div>
+
+  <!-- 有料会員でない場合は「有料会員になる」を表示 -->
+  {% if not user.is_paid %}
+  <div class="col-6 col-md-3">
+    <a href="{% url 'payments:plan' %}"
+       class="card p-3 text-center text-decoration-none h-100"
+       style="border: 2px solid #ffc107;">
+      <div style="font-size:2rem;">⭐</div>
+      <div class="small fw-bold mt-1 text-warning">有料会員になる</div>
+    </a>
+  </div>
+
+  <!-- 有料会員の場合は「解約する」を表示 -->
+  {% else %}
+  <div class="col-6 col-md-3">
+    <a href="#"
+       class="card p-3 text-center text-decoration-none text-dark h-100"
+       data-bs-toggle="modal" data-bs-target="#unsubModal">
+      <div style="font-size:2rem;">🔓</div>
+      <div class="small fw-bold mt-1">有料会員を解約</div>
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+
+<!-- 退会リンク -->
+<div class="text-center mt-5">
+  <a href="#"
+     class="text-danger small"
+     data-bs-toggle="modal"
+     data-bs-target="#withdrawModal">
+    退会する
+  </a>
+</div>
+
+
+<!-- 解約確認モーダル -->
+<div class="modal fade" id="unsubModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">有料会員の解約</h5>
+      </div>
+      <div class="modal-body">
+        解約すると予約・レビュー・お気に入り機能が使えなくなります。<br>
+        本当に解約しますか？
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">
+          キャンセル
+        </button>
+        <form method="post" action="{% url 'payments:unsubscribe' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">解約する</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- 退会確認モーダル -->
+<div class="modal fade" id="withdrawModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-danger">退会確認</h5>
+      </div>
+      <div class="modal-body">
+        退会すると予約・レビューなど<strong>すべてのデータが削除</strong>されます。<br>
+        この操作は取り消せません。本当に退会しますか？
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">
+          キャンセル
+        </button>
+        <form method="post" action="{% url 'accounts:withdraw' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">退会する</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

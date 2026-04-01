@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}有料会員登録完了 - 名古屋グルメ金鯱{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+  <div style="font-size:4rem;">🎉</div>
+  <h2 class="fw-bold mt-3">有料会員登録が完了しました！</h2>
+  <p class="text-muted mt-2">
+    予約・レビュー・お気に入り機能がすべてご利用いただけます。
+  </p>
+  <div class="d-flex gap-2 justify-content-center mt-4">
+    <a href="{% url 'mypage:top' %}"  class="btn btn-warning px-4 fw-bold">マイページへ</a>
+    <a href="{% url 'shops:list' %}"  class="btn btn-outline-secondary px-4">お店を探す</a>
+  </div>
+</div>
+{% endblock %}

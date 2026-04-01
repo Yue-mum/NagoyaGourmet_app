@@ -1,0 +1,220 @@
+/*  CSS 変数（テーマカラー）  */
+:root {
+  --gold:   #C8952A;
+  --dark:   #1A1A1A;
+  --bg:     #FAFAF8;
+}
+
+/*  Global  */
+body {
+  background-color: var(--bg);
+  font-family: 'Noto Sans JP', sans-serif;
+}
+
+/*  ナビバー  */
+.navbar {
+  background-color: var(--dark) !important;
+  border-bottom: 3px solid var(--gold);
+}
+.navbar-brand {
+  color: var(--gold) !important;
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+.navbar-brand small {
+  display: block;
+  color: #aaa;
+  font-size: .65rem;
+  font-weight: 400;
+  letter-spacing: .1em;
+}
+.logo-icon {
+  width: 1.15em;
+  height: 1.15em;
+  object-fit: contain;
+  display: inline-block;
+  vertical-align: -0.12em;
+  margin-right: .2rem;
+}
+.nav-link { color: #ccc !important; }
+.nav-link:hover { color: var(--gold) !important; }
+
+.quick-food-icon {
+  width: 1.1em;
+  height: 1.1em;
+  object-fit: contain;
+  display: inline-block;
+  vertical-align: -0.12em;
+  margin-right: .2rem;
+}
+
+.placeholder-icon-sm {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.placeholder-icon-md {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.placeholder-icon-lg {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.placeholder-icon-xl {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+
+/*  ボタン  */
+.btn-kinkachi {
+  background-color: var(--gold);
+  color: #fff;
+  border: none;
+  font-weight: 700;
+  transition: background .2s, transform .1s;
+}
+.btn-kinkachi:hover {
+  background-color: #a67820;
+  color: #fff;
+  transform: translateY(-1px);
+}
+.btn-outline-kinkachi {
+  border: 2px solid var(--gold);
+  color: var(--gold);
+  background: transparent;
+  font-weight: 700;
+  transition: all .2s;
+}
+.btn-outline-kinkachi:hover {
+  background-color: var(--gold);
+  color: #fff;
+}
+
+/*  カード  */
+.card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .07);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .13);
+}
+.card-img-top {
+  height: 200px;
+  object-fit: cover;
+}
+
+/*  セクションタイトル  */
+.section-title {
+  font-weight: 700;
+  border-left: 4px solid var(--gold);
+  padding-left: .75rem;
+  margin-bottom: 1.5rem;
+}
+
+/*  バッジ  */
+.shop-card-category {
+  background: #f0e8d5;
+  color: var(--gold);
+  font-size: .75rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 99px;
+  display: inline-block;
+}
+.paid-badge {
+  background: linear-gradient(135deg, var(--gold), #e8b84b);
+  color: #fff;
+  font-size: .72rem;
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-weight: 700;
+}
+.free-badge {
+  background: #e0e0e0;
+  color: #666;
+  font-size: .72rem;
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-weight: 700;
+}
+
+/*  評価の星  */
+.rating-stars { color: var(--gold); }
+
+/*  フォーム フォーカス  */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 .2rem rgba(200, 149, 42, .2);
+}
+
+/*  ヒーローセクション  */
+.hero {
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2012 60%, #1a1a1a 100%);
+  padding: 80px 0 60px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  display: block;
+  width: 18rem;
+  height: 18rem;
+  background: url('../img/金鯱.png') no-repeat center/contain;
+  opacity: .08;
+  right: -2rem;
+  top: -3rem;
+  animation: swim 6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes swim {
+  from { transform: translateX(-20px) rotate(-5deg); }
+  to   { transform: translateX(20px)  rotate(5deg); }
+}
+
+/*  フッター  */
+footer {
+  background: var(--dark);
+  color: #aaa;
+  padding: 2rem 0;
+  margin-top: 4rem;
+}
+footer a { color: var(--gold); text-decoration: none; }
+
+/*  Stripe カード入力欄  */
+#card-element {
+  padding: .75rem 1rem;
+  border: 1px solid #dee2e6;
+  border-radius: .375rem;
+  background: #fff;
+  transition: border-color .15s;
+}
+#card-element:focus-within {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 .2rem rgba(200, 149, 42, .2);
+}
+
+/*  パンくずリスト  */
+.breadcrumb-item a {
+  color: var(--gold);
+  text-decoration: none;
+}
+
+/*  スクロールバー（webkit）  */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f0; }
+::-webkit-scrollbar-thumb { background: #c8c6be; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+

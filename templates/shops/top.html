@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}名古屋グルメ金鯱 - トップ{% endblock %}
+
+{% block content %}
+
+<!-- ヒーローセクション -->
+<section class="hero">
+  <div class="container position-relative">
+    <p class="text-uppercase small mb-2"
+       style="color:#c8952a; letter-spacing:.2em;">
+      NAGOYA B-GRADE GOURMET
+    </p>
+    <h1 class="display-5 fw-bold text-white">
+      名古屋のB級グルメ<br>ぜんぶここに。
+    </h1>
+    <p class="mt-3 mb-5" style="color:#ccc;">
+      味噌・手羽先・ひつまぶし…<br>
+      金鯱の城下町で愛されてきた名古屋めしを探そう。
+    </p>
+
+    <!-- 検索バー -->
+    <form action="{% url 'shops:list' %}" method="get">
+      <div class="d-flex align-items-center bg-white rounded-pill px-3 py-1"
+           style="max-width:520px;">
+        <i class="bi bi-search text-muted me-2"></i>
+        <input
+          type="text"
+          name="q"
+          class="border-0 flex-grow-1 py-2"
+          style="outline:none; font-size:1rem;"
+          placeholder="店舗名・料理名で検索"
+        >
+        <button type="submit" class="btn btn-kinkachi rounded-pill px-4">
+          検索
+        </button>
+      </div>
+    </form>
+
+    <!-- クイックリンク -->
+    <div class="d-flex gap-2 mt-4 flex-wrap">
+      <a href="{% url 'shops:list' %}?q=味噌"
+         class="btn btn-outline-light btn-sm rounded-pill"><img src="{% static 'img/味噌.png' %}" alt="味噌" class="quick-food-icon"> 味噌</a>
+      <a href="{% url 'shops:list' %}?q=手羽先"
+         class="btn btn-outline-light btn-sm rounded-pill"><img src="{% static 'img/手羽先.png' %}" alt="手羽先" class="quick-food-icon"> 手羽先</a>
+      <a href="{% url 'shops:list' %}?q=ひつまぶし"
+         class="btn btn-outline-light btn-sm rounded-pill"><img src="{% static 'img/ひつまぶし.png' %}" alt="ひつまぶし" class="quick-food-icon"> ひつまぶし</a>
+      <a href="{% url 'shops:list' %}?q=モーニング"
+         class="btn btn-outline-light btn-sm rounded-pill"><img src="{% static 'img/コーヒー.png' %}" alt="モーニング" class="quick-food-icon"> モーニング</a>
+    </div>
+  </div>
+</section>
+
+
+<!-- 有料会員の特典 -->
+<section class="container my-5">
+  <h2 class="section-title">有料会員になるとできること</h2>
+  <div class="row g-4 text-center">
+    <div class="col-md-4">
+      <div class="p-4">
+        <div style="font-size:2.5rem;" class="mb-3">📅</div>
+        <h5 class="fw-bold">かんたん予約</h5>
+        <p class="text-muted small">
+          日時・人数・要望を入力するだけ。
+          お気に入りのお店をすぐ予約できます。
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="p-4">
+        <div style="font-size:2.5rem;" class="mb-3">❤️</div>
+        <h5 class="fw-bold">お気に入り登録</h5>
+        <p class="text-muted small">
+          気になるお店を保存して、
+          後でゆっくり見返せます。
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="p-4">
+        <div style="font-size:2.5rem;" class="mb-3">⭐</div>
+        <h5 class="fw-bold">レビュー投稿</h5>
+        <p class="text-muted small">
+          実際に食べた感想を投稿して
+          名古屋めし文化を盛り上げよう。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center mt-3">
+    <a href="{% url 'payments:plan' %}"
+       class="btn btn-kinkachi px-5 rounded-pill">
+      月額300円で有料会員になる
+    </a>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% load widget_tweaks %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block nav_category %}active{% endblock %}
+
+{% block content %}
+<div class="card p-4" style="max-width:400px;">
+  <form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label class="form-label small fw-bold">カテゴリ名</label>
+      {{ form.name|add_class:"form-control" }}
+      {% if form.name.errors %}
+      <div class="text-danger small mt-1">
+        {{ form.name.errors|join:", " }}
+      </div>
+      {% endif %}
+    </div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn" style="background:#c8952a; color:#fff;">
+        保存する
+      </button>
+      <a href="{% url 'admin_panel:category_list' %}"
+         class="btn btn-outline-secondary">
+        キャンセル
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

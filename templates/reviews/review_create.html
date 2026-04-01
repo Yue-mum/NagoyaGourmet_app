@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}レビュー投稿 - {{ shop.name }}{% endblock %}
+{% load static %}
+{% block content %}
+
+<!-- 店舗情報バー -->
+<div class="card p-3 mb-4 d-flex flex-row align-items-center gap-3"
+     style="border-left: 4px solid #ffc107;">
+  {% if shop.image %}
+  <img
+    src="{{ shop.image.url }}"
+    style="width:80px; height:60px; object-fit:cover; border-radius:8px;"
+    alt=""
+  >
+  {% endif %}
+  <div>
+    <div class="fw-bold">{{ shop.name }}</div>
+    <div class="text-muted small">{{ shop.address }}</div>
+  </div>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <h2 class="fw-bold mb-4">✏️ レビューを投稿する</h2>
+    <div class="card p-4">
+      <form method="post">
+        {% csrf_token %}
+
+        <!-- 評価（ラジオボタン） -->
+        <div class="mb-4">
+          <label class="form-label fw-bold">評価</label>
+          <div class="d-flex gap-3">
+            {% for radio in form.rating %}
+            <div class="form-check">
+              {{ radio.tag }}
+              <label
+                class="form-check-label text-warning fs-4"
+                for="{{ radio.id_for_label }}"
+              >
+                ★{{ radio.choice_label }}
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+          {% if form.rating.errors %}
+          <div class="text-danger small mt-1">
+            {{ form.rating.errors|join:", " }}
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- コメント -->
+        <div class="mb-4">
+          <label class="form-label fw-bold">コメント</label>
+          {{ form.comment|add_class:"form-control" }}
+          {% if form.comment.errors %}
+          <div class="text-danger small mt-1">
+            {{ form.comment.errors|join:", " }}
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-warning fw-bold px-4">
+            投稿する
+          </button>
+          <a href="{% url 'shops:detail' shop.pk %}" class="btn btn-outline-secondary">
+            キャンセル
+          </a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

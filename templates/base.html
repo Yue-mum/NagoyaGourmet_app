@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}名古屋グルメ金鯱{% endblock %}</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- カスタム CSS -->
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- ===== ナビバー ===== -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container">
+
+    <!-- ブランドロゴ -->
+    <a class="navbar-brand" href="{% url 'top' %}">
+      <img src="{% static 'img/金鯱.png' %}"
+           alt="金鯱ロゴ"
+           class="logo-icon">
+      名古屋グルメ金鯱
+      <small>NAGOYA GOURMET KINKACHI</small>
+    </a>
+
+    <!-- ハンバーガーボタン（スマホ用） -->
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navMenu"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- ナビリンク -->
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'shops:list' %}">
+            <i class="bi bi-search"></i> 店舗を探す
+          </a>
+        </li>
+
+        {% if user.is_authenticated %}
+
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'mypage:top' %}">
+              <i class="bi bi-person-circle"></i> マイページ
+            </a>
+          </li>
+
+          <!-- 管理者だけ「管理」ボタンを表示 -->
+          {% if user.is_staff %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'admin_panel:shop_list' %}">
+              <i class="bi bi-gear"></i> 管理
+            </a>
+          </li>
+          {% endif %}
+
+          <!-- ログアウトは POST で送信する -->
+          <li class="nav-item">
+            <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+              {% csrf_token %}
+              <button
+                type="submit"
+                class="btn btn-sm btn-outline-secondary ms-lg-1"
+              >
+                ログアウト
+              </button>
+            </form>
+          </li>
+
+        {% else %}
+
+          <li class="nav-item">
+            <a class="btn btn-sm btn-outline-light ms-lg-1"
+               href="{% url 'accounts:login' %}">
+              ログイン
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="btn btn-sm btn-kinkachi ms-lg-1"
+               href="{% url 'accounts:signup' %}">
+              会員登録
+            </a>
+          </li>
+
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ===== フラッシュメッセージ ===== -->
+{% if messages %}
+<div class="container mt-3">
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+
+<!-- ===== メインコンテンツ ===== -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+
+<!-- ===== フッター ===== -->
+<footer>
+  <div class="container text-center">
+    <p class="mb-1 fw-bold" style="color:#c8952a;">
+      <img src="{% static 'img/金鯱.png' %}"
+           alt="金鯱ロゴ"
+           class="logo-icon">
+      名古屋グルメ金鯱
+    </p>
+    <p class="small mb-2">
+      <a href="{% url 'shops:list' %}">店舗を探す</a>
+      {% if user.is_authenticated %}
+      &nbsp;|&nbsp;
+      <a href="{% url 'mypage:top' %}">マイページ</a>
+      {% else %}
+      &nbsp;|&nbsp;
+      <a href="{% url 'accounts:signup' %}">会員登録</a>
+      &nbsp;|&nbsp;
+      <a href="{% url 'accounts:login' %}">ログイン</a>
+      {% endif %}
+    </p>
+    <p class="small mb-0" style="color:#666;">
+      © 2025 Kinkachi. All rights reserved.
+    </p>
+  </div>
+</footer>
+
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

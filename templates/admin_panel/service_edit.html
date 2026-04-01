@@ -1,0 +1,53 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% load widget_tweaks %}
+{% block title %}基本情報編集{% endblock %}
+{% block page_title %}基本情報編集{% endblock %}
+{% block nav_service %}active{% endblock %}
+
+{% block content %}
+<div class="card p-4" style="max-width:500px;">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    {% for field in form %}
+    <div class="mb-3">
+      <label class="form-label small fw-bold">{{ field.label }}</label>
+
+      {% if field.field.widget.input_type == 'file' %}
+        {{ field|add_class:"form-control" }}
+        {# 現在登録されているロゴを表示する #}
+        {% if field.value %}
+        <div class="mt-2">
+          <span class="text-muted small">現在のロゴ:</span>
+          <img
+            src="/media/{{ field.value }}"
+            style="height:32px; margin-left:8px;"
+            alt="現在のロゴ"
+          >
+        </div>
+        {% endif %}
+
+      {% else %}
+        {{ field|add_class:"form-control" }}
+      {% endif %}
+
+      {% if field.errors %}
+      <div class="text-danger small mt-1">
+        {{ field.errors|join:", " }}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    <div class="d-flex gap-2 mt-3">
+      <button type="submit" class="btn" style="background:#c8952a; color:#fff;">
+        更新する
+      </button>
+      <a href="{% url 'admin_panel:service' %}"
+         class="btn btn-outline-secondary">
+        キャンセル
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Withdraw Account</title>
+</head>
+<body>
+    <h1>Withdraw Account</h1>
+    <p>This action will deactivate your account.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Confirm withdrawal</button>
+    </form>
+    <p><a href="{% url 'mypage:top' %}">Cancel</a></p>
+</body>
+</html>

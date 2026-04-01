@@ -1,0 +1,99 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}店舗詳細 - {{ shop.name }}{% endblock %}
+{% block page_title %}店舗詳細{% endblock %}
+{% block nav_shop %}active{% endblock %}
+{% load static %}
+
+{% block content %}
+
+<div class="d-flex gap-2 mb-3">
+  <a href="{% url 'admin_panel:shop_edit' shop.pk %}"
+     class="btn btn-sm"
+     style="background:#c8952a; color:#fff;">
+    <i class="bi bi-pencil"></i> 編集
+  </a>
+  <a href="{% url 'admin_panel:review_list' shop.pk %}"
+     class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-chat-left-text"></i> レビュー一覧
+  </a>
+  <a href="{% url 'admin_panel:shop_list' %}"
+     class="btn btn-sm btn-outline-secondary ms-auto">
+    ← 一覧へ
+  </a>
+</div>
+
+<div class="row g-3">
+
+  <!-- 画像 -->
+  <div class="col-md-5">
+    {% if shop.image %}
+    <img
+      src="{{ shop.image.url }}"
+      class="img-fluid rounded-3 w-100"
+      style="max-height:280px; object-fit:cover;"
+      alt=""
+    >
+    {% else %}
+    <div class="bg-light rounded-3 d-flex align-items-center justify-content-center"
+         style="height:200px;">
+      <img src="{% static 'img/金鯱.png' %}" alt="店舗画像なし" class="placeholder-icon-lg">
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- 店舗情報 -->
+  <div class="col-md-7">
+    <div class="card p-4">
+      <h3 class="fw-bold mb-3">{{ shop.name }}</h3>
+      <table class="table table-borderless table-sm">
+        <tr>
+          <th class="text-muted small" style="width:30%">カテゴリ</th>
+          <td>{{ shop.category.name|default:'-' }}</td>
+        </tr>
+        <tr>
+          <th class="text-muted small">エリア</th>
+          <td>{{ shop.get_area_display }}</td>
+        </tr>
+        <tr>
+          <th class="text-muted small">住所</th>
+          <td>{{ shop.address }}</td>
+        </tr>
+        <tr>
+          <th class="text-muted small">電話番号</th>
+          <td>{{ shop.phone|default:'-' }}</td>
+        </tr>
+        <tr>
+          <th class="text-muted small">営業時間</th>
+          <td>{{ shop.open_time|default:'-' }}</td>
+        </tr>
+        <tr>
+          <th class="text-muted small">定休日</th>
+          <td>{{ shop.close_time|default:'-' }}</td>
+        </tr>
+        <tr>
+          <th class="text-muted small">予算目安</th>
+          <td>¥{{ shop.budget }}</td>
+        </tr>
+        <tr>
+          <th class="text-muted small">公開状態</th>
+          <td>
+            {% if shop.status == 0 %}
+            <span class="badge-open">公開</span>
+            {% else %}
+            <span class="badge-closed">非公開</span>
+            {% endif %}
+          </td>
+        </tr>
+        <tr>
+          <th class="text-muted small">登録日</th>
+          <td>{{ shop.created_at|date:"Y年n月j日" }}</td>
+        </tr>
+      </table>
+      {% if shop.description %}
+      <p class="small text-muted mt-2 mb-0">{{ shop.description }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% load widget_tweaks %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block nav_shop %}active{% endblock %}
+
+{% block content %}
+<div class="card p-4" style="max-width:700px;">
+  <form method="post" enctype="multipart/form-data">
+    {# enctype="multipart/form-data" は画像ファイルを送信するために必須 #}
+    {% csrf_token %}
+
+    <div class="row g-3">
+      {% for field in form %}
+      <div class="{% if field.name == 'description' %}col-12{% else %}col-md-6{% endif %}">
+        <label class="form-label small fw-bold">{{ field.label }}</label>
+
+        {% if field.field.widget.input_type == 'select' %}
+          {{ field|add_class:"form-select" }}
+
+        {% elif field.field.widget.input_type == 'file' %}
+          {{ field|add_class:"form-control" }}
+          {% if field.value %}
+          <div class="small text-muted mt-1">
+            現在のファイル: {{ field.value }}
+          </div>
+          {% endif %}
+
+        {% elif field.name == 'description' %}
+          {{ field|add_class:"form-control"|attr:"rows:4" }}
+
+        {% else %}
+          {{ field|add_class:"form-control" }}
+        {% endif %}
+
+        {% if field.errors %}
+        <div class="text-danger small mt-1">{{ field.errors|join:", " }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+      <button type="submit" class="btn" style="background:#c8952a; color:#fff;">
+        保存する
+      </button>
+      {% if shop %}
+      <a href="{% url 'admin_panel:shop_detail' shop.pk %}"
+         class="btn btn-outline-secondary">
+        キャンセル
+      </a>
+      {% else %}
+      <a href="{% url 'admin_panel:shop_list' %}"
+         class="btn btn-outline-secondary">
+        キャンセル
+      </a>
+      {% endif %}
+    </div>
+
+  </form>
+</div>
+{% endblock %}

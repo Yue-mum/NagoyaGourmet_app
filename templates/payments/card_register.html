@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}クレジットカード登録 - 名古屋グルメ金鯱{% endblock %}
+
+{% block extra_head %}
+<!-- Stripe.js の読み込み -->
+<script src="https://js.stripe.com/v3/"></script>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h2 class="fw-bold mb-4">💳 クレジットカード登録</h2>
+    <div class="card p-4">
+
+      <p class="text-muted small mb-4">
+        🔒 カード情報は Stripe によって安全に処理されます。<br>
+        当サービスのサーバーにカード番号は保存されません。
+      </p>
+
+      <form id="payment-form" method="post">
+        {% csrf_token %}
+
+        <!-- Stripe のカード入力フォーム -->
+        <div class="mb-4">
+          <label class="form-label fw-bold">カード情報</label>
+          <!-- ここに Stripe.js がカード入力 UI を挿入する -->
+          <div id="card-element"
+               style="border:1px solid #ced4da; border-radius:.375rem; padding:.75rem 1rem;">
+          </div>
+          <!-- Stripe のエラーメッセージ表示エリア -->
+          <div id="card-errors" class="text-danger small mt-2"></div>
+        </div>
+
+        <button type="submit" id="submit-btn" class="btn btn-warning w-100 fw-bold py-2">
+          <span id="btn-text">登録して有料会員になる（¥300/月）</span>
+          <!-- 処理中は spinner を表示する -->
+          <span id="btn-loading" class="d-none">
+            <span class="spinner-border spinner-border-sm me-1"></span>処理中...
+          </span>
+        </button>
+
+      </form>
+
+      <p class="text-muted small text-center mt-3">いつでも解約できます</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ① Stripe を公開キーで初期化する
+const stripe   = Stripe('{{ stripe_public_key }}');
+const elements = stripe.elements();
+
+// ② カード入力 UI を作成して #card-element に挿入する
+const cardElement = elements.create('card', {
+  style: {
+    base: {
+      fontSize: '16px',
+      color:    '#1a1a1a',
+    }
+  }
+});
+cardElement.mount('#card-element');
+
+// ③ カード入力のエラーをリアルタイムで表示する
+cardElement.on('change', (event) => {
+  const errorDiv = document.getElementById('card-errors');
+  errorDiv.textContent = event.error ? event.error.message : '';
+});
+
+// ④ フォーム送信時の処理
+document.getElementById('payment-form').addEventListener('submit', async (e) => {
+  e.preventDefault();  // 通常の送信をキャンセル
+
+  // 送信中は二重送信を防ぐ
+  document.getElementById('btn-text').classList.add('d-none');
+  document.getElementById('btn-loading').classList.remove('d-none');
+  document.getElementById('submit-btn').disabled = true;
+
+  // ⑤ Stripe にカード情報を送ってトークンを発行してもらう
+  const { token, error } = await stripe.createToken(cardElement);
+
+  if (error) {
+    // トークン発行失敗（カード番号が不正など）
+    document.getElementById('card-errors').textContent = error.message;
+    document.getElementById('btn-text').classList.remove('d-none');
+    document.getElementById('btn-loading').classList.add('d-none');
+    document.getElementById('submit-btn').disabled = false;
+  } else {
+    // ⑥ トークンを hidden input に入れてフォームを送信する
+    const hiddenInput  = document.createElement('input');
+    hiddenInput.type   = 'hidden';
+    hiddenInput.name   = 'stripeToken';
+    hiddenInput.value  = token.id;
+    e.target.appendChild(hiddenInput);
+    e.target.submit();
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}ログイン{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <h2 class="mb-4">ログイン</h2>
+    <div class="card p-4">
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">メールアドレス</label>
+          {{ form.username|add_class:"form-control" }}
+          {# LoginForm では username フィールドがメールアドレス入力欄 #}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">パスワード</label>
+          {{ form.password|add_class:"form-control" }}
+        </div>
+
+        {# フォーム全体のエラー（メール・PWが違う場合など） #}
+        {% if form.errors %}
+        <div class="alert alert-danger small">
+          メールアドレスまたはパスワードが正しくありません。
+        </div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary w-100 py-2">
+          ログイン
+        </button>
+      </form>
+
+      <hr>
+
+      <div class="text-center small">
+        <a href="{% url 'accounts:password_change_request' %}" class="text-muted">
+          パスワードを忘れた方はこちら
+        </a>
+      </div>
+      <div class="text-center mt-2 small">
+        アカウントをお持ちでない方は
+        <a href="{% url 'accounts:signup' %}">新規登録</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

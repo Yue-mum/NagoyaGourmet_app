@@ -1,0 +1,78 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}レビュー詳細{% endblock %}
+{% block page_title %}レビュー詳細{% endblock %}
+{% block nav_shop %}active{% endblock %}
+
+{% block content %}
+
+<div class="card p-4" style="max-width:600px;">
+  <table class="table table-borderless">
+    <tr>
+      <th class="text-muted small" style="width:30%">店舗</th>
+      <td class="fw-bold">{{ review.shop.name }}</td>
+    </tr>
+    <tr>
+      <th class="text-muted small">投稿者</th>
+      <td>{{ review.user.name }}</td>
+    </tr>
+    <tr>
+      <th class="text-muted small">評価</th>
+      <td>
+        <span style="color:#c8952a; font-size:1.2rem;">
+          {{ review.rating }}★
+        </span>
+      </td>
+    </tr>
+    <tr>
+      <th class="text-muted small">コメント</th>
+      <td>{{ review.comment }}</td>
+    </tr>
+    <tr>
+      <th class="text-muted small">投稿日時</th>
+      <td class="small text-muted">
+        {{ review.created_at|date:"Y年n月j日 H:i" }}
+      </td>
+    </tr>
+  </table>
+
+  <div class="d-flex gap-2 mt-3">
+    <button
+      class="btn btn-danger btn-sm"
+      data-bs-toggle="modal"
+      data-bs-target="#deleteModal"
+    >
+      <i class="bi bi-trash"></i> 削除する
+    </button>
+    <a href="{% url 'admin_panel:review_list' review.shop.pk %}"
+       class="btn btn-outline-secondary btn-sm">
+      ← 一覧へ
+    </a>
+  </div>
+</div>
+
+
+<!-- 削除確認モーダル -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-danger">レビュー削除確認</h5>
+      </div>
+      <div class="modal-body">
+        このレビューを削除しますか？<br>
+        <span class="text-danger small">この操作は取り消せません。</span>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">
+          キャンセル
+        </button>
+        <form method="post" action="{% url 'admin_panel:review_delete' review.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">削除する</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

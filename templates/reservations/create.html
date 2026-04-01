@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}予約 - {{ shop.name }}{% endblock %}
+
+{% block content %}
+<!-- 店舗情報バー -->
+<div class="card p-3 mb-4 d-flex flex-row align-items-center gap-3"
+     style="border-left: 4px solid #ffc107;">
+  {% if shop.image %}
+  <img src="{{ shop.image.url }}"
+       style="width:80px; height:60px; object-fit:cover; border-radius:8px;" alt="">
+  {% endif %}
+  <div>
+    <div class="fw-bold">{{ shop.name }}</div>
+    <div class="text-muted small">{{ shop.address }}</div>
+  </div>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h2 class="fw-bold mb-4">📅 予約フォーム</h2>
+    <div class="card p-4">
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label fw-bold">{{ field.label }}</label>
+          {{ field|add_class:"form-control" }}
+          {% if field.errors %}
+          <div class="text-danger small mt-1">{{ field.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-warning w-100 fw-bold py-2">
+          予約内容を確認する
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

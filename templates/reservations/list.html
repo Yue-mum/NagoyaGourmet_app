@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}予約一覧 - 名古屋グルメ金鯱{% endblock %}
+{% load static %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0">📅 予約一覧</h2>
+  <a href="{% url 'reservations:history' %}" class="btn btn-outline-secondary btn-sm">
+    予約履歴を見る
+  </a>
+</div>
+
+{% for r in reservations %}
+<div class="card mb-3 p-3">
+  <div class="d-flex gap-3 align-items-center">
+    {% if r.shop.image %}
+    <img src="{{ r.shop.image.url }}"
+         style="width:80px; height:60px; object-fit:cover; border-radius:8px;" alt="">
+    {% else %}
+    <div class="bg-light rounded d-flex align-items-center justify-content-center"
+          style="width:80px; height:60px;"><img src="{% static 'img/金鯱.png' %}" alt="店舗画像なし" class="placeholder-icon-sm"></div>
+    {% endif %}
+
+    <div class="flex-grow-1">
+      <a href="{% url 'shops:detail' r.shop.pk %}"
+         class="fw-bold text-decoration-none text-dark">
+        {{ r.shop.name }}
+      </a>
+      <div class="text-muted small">
+        {{ r.reserved_at|date:"Y年n月j日（D） H:i" }} / {{ r.people_count }}名
+      </div>
+      {% if r.request_note %}
+      <div class="text-muted small">要望: {{ r.request_note|truncatechars:40 }}</div>
+      {% endif %}
+    </div>
+
+    <a href="{% url 'reservations:detail' r.pk %}"
+       class="btn btn-sm btn-outline-secondary">
+      詳細
+    </a>
+  </div>
+</div>
+
+{% empty %}
+<div class="text-center py-5 text-muted">
+  <div style="font-size:3rem;">📅</div>
+  <p class="mt-2">予約はありません</p>
+  <a href="{% url 'shops:list' %}" class="btn btn-warning mt-2">お店を探す</a>
+</div>
+{% endfor %}
+
+{% endblock %}

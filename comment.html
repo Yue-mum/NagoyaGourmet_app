@@ -1,0 +1,223 @@
+{#
+1. mkdirでプロジェクトフォルダを作る。cdで作ったフォルダに移動する
+2. python -m venv venvでvenvという名前の仮想環境フォルダを作成する。-mはモジュール（venv）を指定する。
+仮想環境はプロジェクトごとにPythonの環境を分けるためのもので、その時のバージョンに合わせる
+3. venv\Script\activateはWindowsの場合の仮想環境を有効するコマンド。venvフォルダのScriptフォルダのactivateファイルを実行する。これで仮想環境が有効になる。
+
+4. pip install
+==gunicorn==
+gunicornはPythonで作られたWebアプリを本番環境で動かすためのエンジン係です。gunicornの最大の特徴として、Workerと呼ばれる複数のリクエストに対して同時に処理することができるため、サイトが重くなりずらい。
+runserverは本番環境では絶対に使えません。1:1処理しかできず、サイトが重くなりやすく、セキュリティも弱いからです。
+Djanjoをシェフ、whitenoiseを食糧庫から食べ物（静的ファイル）を出す、gunicornは配膳・フロア係のイメージです。ブラウザから静的ファイルを要求された時、gunicornがDjango（whitenoise）に「トマトを出して」と指示し、gunicornがブラウザにトマトを届ける。
+==whitenoise==
+whitenoiseはDjangoで静的ファイル（CSSやJS,画像など）を扱うためのライブラリです。本番時Djangoは静的ファイルを配信することができないため、whitenoiseで配信できるようにする。
+ファイルの圧縮やキャッシュ（ブラウザに保存しておくこと）管理をしてくれる。
+==dj-database-url==
+djはDjangoの略、databaseはデータベース、urlはURLです。DjangoのデータベースをURLで指定できるようになるライブラリです。環境によってデータベースのURLは変わるため、URLで指定できるよに環境ごとに変えることが出来る。
+==psycopg2-binary==
+psycopg2はPythonでPostgreSQLをつなぐためのライブラリです。PostgreSQLはHerokuで使われるデータベースで、高機能の倉庫です。
+ユーザーがブラウザで操作し、gunicornがリクエストを受け取り、Djangoに指示を出す、Djangoが保存の指示をpsycopg2を通してPostgreSQLに出す、データが必要になったらDjangoがpsycopg2を通してPostgreSQLからデータを取ってきて、gunicornがブラウザに届けるイメージです。
+=-binary=
+binaryはpsycopg2のインストールを簡単にするためのもの。psycopg2はPostgreSQLをつなぐものですが、PostgreSQLをつなぐためにはC言語で書かれたライブラリが必要で、psycopg2はそれを自動でインストールしてくれるものです。binaryがないと、psycopg2をインストールするためにC言語のライブラリを自分でインストールする必要があります。
+==Pillow==
+PillowはPythonで画像を扱うためのライブラリです。
+==stripe==
+stripeはオンライン決済サービスのStripeをPythonで扱うためのライブラリです。
+==django-widget-tweaks==
+django-widget-tweaksはDjanjoのフォームの見た目をカスタマイズするためのライブラリです。Djangoのフォームはデフォルトではあまり見た目が良くないため、django-widget-tweaksを使って見た目を良くすることができます。
+widgetはフォームの部品（テキストボックスやセレクトボックスなど）をさし、tweaksは微調整という意味。
+==python-dotenv==
+python-dotenvは環境変数を管理するためのライブラリです。環境変数は、プロジェクトの設定や秘密情報（APIキー、DFBのURLやPSなど）を管理するための物。
+.envファイルで環境変数を管理することができる。
+
+5. pip freeze > requirements.txtは、現在の仮想環境にインストールされているライブラリとそのバージョンをrequirements.txtに書きだすコマンドです。
+requirements.txtは、プロジェクトの依存関係を管理するファイルで、プロジェクトをほかの環境に移すときに必要なライブラリをインストールするために使います
+今回は、Herokuにプロジェクトを移すときに必要。
+
+~.env~
+.envには、プロジェクトの設定や機密情報を管理するための環境変数を定義します。必ず.gitignoreを使って、.envファイルをGitの管理から外す。
+=touch=
+touchは、ファイルを作成するためのコマンドです。ファイルの始めにtouch .envで.envファイルを作成し、touch .env.exampleで.env.exampleファイルを作成します。.env.exampleは、.envファイルのテンプレートで、実際の値を入れる前の状態を示すためのものです。
+=SECRET_KEY=
+SECRET_KEYは、Djanjoのセキュリティにかかわる重要な設定で、暗号化やセッション管理に使う。
+=DEBUG=
+DEBUGは、Djangoの開発モードを有効にする設定。開発中はTrueにして、デバッグ情報を表示するが、本番環境ではFalseにして、セキュリティを高める。
+=DATABASE_URL=
+DATABASE_URLは、Djangoのデータベースの接続情報をURL形式でしていする環境変数。
+=STRIPE_SECRET_KEY=
+STRIPE_SECRET_KEYは、StripeのAPIを使うための秘密鍵を管理する環境変数。
+=STRIPE_PUBLIC_KEY=
+STRIPE_PUBLIC_KEYは、StripeのAPIを使うための公開鍵を管理する環境変数。
+=STRIPE_PRICE_ID=
+STRIPE_PRICE_IDは、StripeのAPIを使うための価格IDを管理する環境変数。
+EMAIL_HOST_USERは、Djangoのメール送信に使うメールアドレスを管理する環境変数。
+EMAIL_HOST_PASSWORDは、Djangoのメール送信に使うメールアドレスのパスワードを管理する環境変数。
+DEFAULT_FROM_EMAILは、Djangoのメール送信で使用するデフォルトの送信元メールアドレスを管理する環境変数。
+ALLOWED_HOSTSは、Djangoの許可されたホスト名を管理する環境変数。
+
+==.gitignore==
+.gitignoreは、Gitに管理させないファイルやフォルダを指定するためのファイルです。.envファイルは、機密情報を含むため、必ず.gitignoreに追加して、Gitの管理から外す必要があります。
+例えばシークレットキーやAPIキー、パスワードや.env、データベースのURLなど
+また、__pycache__(Pythonのキャッシュファイルゴミ箱)や、venv(仮想環境)
+
+
+~config/settings.py~
+settings.pyは、Djangoプロジェクト全体の設定を管理するファイル。
+1 import osを追加する。osは、Pythonの標準ライブラリで、環境変数を扱うために使います。os.environ.get()を使って、環境変数から値を取得することができます。
+2 import dj_database_urlを追加する。dj_database_urlは、Djangoのデータベースの接続情報をURL形式で指定できるようにするライブラリです。
+3 from dotenv import load_dotenvを追加する。dotenvは、.envファイルの内容を読み込むためのライブラリです。
+4 load_dotenv()を呼び出す。これで、.envファイルの内容が環境変数として読み込まれます。
+5 プロジェクトのベースディレクトリを定義する。BASE_DIR = Path(__file__).resolve().parent.parentで、settings.pyの親の親（NagoyaGourmet）フォルダをBASEに定義。
+6 SECRET_KEYを環境変数から取得する。os.environ.get('SECRET_KEY', 'django-insecure-change-me')で、環境変数からSECRET_KEYを取得し、見つからない場合は'django-insecure-change-me'をデフォルト値として使用する。
+7 DEBUGを環境変数から取得する。os.environ.get('DEBUG', 'True') == 'True'で、環境変数からDEBUGを取得し、見つからない場合は'True'をデフォルト値として使用し、文字列'False'はFalseに変換する。
+8 ALLOWED_HOSTSを環境変数から取得する。os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')で、環境変数からALLOWED_HOSTSを取得し、見つからない場合は'localhost,127.0.0.1'をデフォルト値として使用し、カンマで分割してリストに変換する。
+
+
+==config/urls.py==
+urls.pyは、DjangoのURLルーティングを管理するファイルです。ブラウザからのリクエストがどのビューに対応するかを定義します。
+pathの書き方は('URLパターン', ビュー関数やクラス, name='URLの名前')です。
+path('accounts/', include(accounts.urls))は、accountsアプリのurls.pyをインクルードして、URLパターン（accounts/）を追加すということ
+includeは、ほかのルーティングファイルをinclude（取り込む）ための関数。
+
+
+==accounts/urls.py==
+クラス.as_view()は、クラスをビュー関数として使うためのメソッド。
+verifyは、ユーザーがメールアドレスを確認するためのURLパターンで、ユーザーがメールに記載されたリンクをクリックしたときにアクセスされるURLです。
+<str:token>は、URLパターンの一部で、ユーザーがメールに記載されたリンクをクリックしたときにURLに含まれるトークンをキャプチャするためのもの
+strは文字列、tokenは変数名で、URLの一部を変数としてキャプチャ（取り込む）して、ビュー（views.py）にわたす。
+<int:pk>は、URLパターンの一部で、ユーザーがアクセスしたURLに含まれる整数をキャプチャするためのもの。pkはprimary keyの略で、データベースのレコードを一意に識別するためのキーです。
+正の整数。ID（1, 2, 100...）によく使う。
+
+==accounts/models.py==
+models.pyは、Djangoのモデル（ルーティングとビューの次に重要なファイル）を管理するファイルです。モデルは、データベースのテーブルの構造を定義するクラスで、DjangoのORM（Object-Relational Mapping）を使ってデータベースとやりとりします。
+例えば、Userモデルは、ユーザーの情報を管理するためのモデルで、メールアドレスやパスワード、会員タイプなどのフィールドを定義して、どこにどのように保存するかを指定します。
+
+django.contrib.auth.modelsについて
+contribは、Djangoの組み込みアプリケーション（ユーザー認証や管理画面、投票アプリなど）をまとめたモジュールです。
+authは、Djangoのユーザー認証システムを提供するモジュールです。正確にはdjango.contribの中ににあるauthモジュールで、ユーザーモデルやパスワードハッシュ化、ログインやログアウトなどの機能を提供します。
+今回使ったAbstractBaseUserは、ユーザーモデルを作る最低限の機能を提供するクラスで、BaseUserManagerは、
+#}
+
+書きなぐり
+{#
+unique=Trueは、フィールドの値がDB内で一意であることを保証するためのオプションです。例えば、メールアドレスが重複しないようにするために、emailフィールドにunique=Trueを指定します。
+related_nameは、逆方向のリレーション（ForeinKeyやManyToManyFieldなど）で、関連するオブジェクトを参照するための名前を指定するためのオプションです。
+ForeinKeyは、Djangoのモデルフィールドの一つで、他のモデルへの外部キーを定義するために使う
+外部キーは、あるテーブルのフィールドが、別のテーブルの主キーを参照することを意味する。
+フィールドは、モデルの属性で、DBのカラムに対応するもの。例えば、氏名やメールアドレスなど。
+OneToOneFieldは、他のモデルとの一対一の関係を定義するためのフィールドです。
+settings.AUTH_USER_MODELは、Djangoの設定で、カスタムユーザーモデルを指定するための設定。
+カスタムユーザーは、Djangoのデフォルトのユーザーモデルを拡張して、プロジェクトに必要なフィールドや機能を追加したユーザーモデルのこと。例えば、メールアドレスをユーザー名として使いたい場合などにカスタムユーザーモデルを作成します。
+IntegerFieldは、整数を保存するためのフィールドです。
+DateTimeFiledは、日付と時間を保存するためのフィールドです。
+    auto_now_add=Trueは、オブジェクトが最初に作成された時の日時を自動で保存するためのオプション。
+    auto_now=Trueは、オブジェクトが保存するたびに日時を自動で更新するためのオプション
+    違いは保存か更新のタイミングで日時が自動で保存されるかどうか。
+models.Modelは、Djangoのモデルの基本クラスで、すべてのモデルはこのクラスを継承して作成されます。空の表だと思って。この中にFieldを定義していくことで、DBのテーブルの構造を定義します。
+on_delete=models.CASCADEは、外部キーで関連するオブジェクトが削除された時、関連するオブジェクトも削除する
+related_nameは、外部キー（ForeinKeyとか）で、関連するオブジェクトを参照するための名前を指定するオプション。一対多の一側で、関連するオブジェクトを参照するための名前を指定するためのオプション。
+verbose_nameは、フィールドの人間が読むための名前を指定するオプション。管理画面などでフィールドの名前を表示するときに使われる。
+blank=Trueは、フィールドが空でも保存できるようにするためのオプション
+class Meta:は、モデルやフォームの動作、データベースの設定、表示名などを定義するメタデータクラスです。
+def __str__(self):は、モデルのインスタンスを文字列として表示するメソッドで、管理画面などでオブジェクトを識別しやすくするために定義する。
+selfは、クラスのインスタンスをさす引数で、クラスのメソッド内でインスタンスの属性やメソッドにアクセスするために使う。
+settings.AUTH_USER_MODELは、カスタムユーザーモデルを指定するためのDjangoの設定で、通常は'accounts.User'のようにアプリ名とモデル名を指定します。settings.pyで設定し、主にForeignKeyなどのmodels.pyで他モデルとユーザーを紐づける
+ForeingKeyは、多対一の関連を持つモデル同士を紐づけするフィールド。親（一）から子（多）のモデルを参照することを逆参照といい、紐づけされたモデルオブジェクト間で、関連モデルのフィールドを参照することが出来る。
+    ForeinKey(to, on_delete, **options)が構文。ForeignKeyには２つの引数(toとon_delete)を必ず指定する必要があり、toは紐づけるモデル、on_deleteは親（一）が削除された時の子（多）の動作を指定。
+    **optionsには、null=Trueやblank=Trueなどを指定する。
+    この**optionsにrekated_nameを今回は書く。related_nameは逆参照するときのrelated_nameで指定した値でアクセスすることが出来るようになる。
+on_delete=models.SET_NULLは、外部キーで関連するオブジェクトが削除されたとき、関連するオブジェクトの外部キーをNULLに設定することを意味する。
+    NULLにするとは、外部キーの値を空にする。
+マイグレーションの状態を確認するためにpython manage.py showmigrationsを使って確認する。Xが適用済み、[ ]が未適用
+特定のマイグレーションまで戻すには、python manage.py migrate アプリ名 マイグレーション番号
+マイグレーションファイルも削除するには、rm shops/migrations/0000_アプリ名_seat_count.py
+ModelFormは、モデルのフォームをもとにフォームを自動生成するためのクラス
+ModelFormで生成されないフィールドは、手動で定義する。例えば、passwordやpassword_confirmなどのフィールドは、ModelFormで自動生成されないため、手動で定義する必要がある。
+widget=forms.PasswordInputは、フォームのフィールドの入力をパスワード形式にするためのウィジェットです。これを使うと、ユーザーが入力した文字が画面上では見えなくなります。
+labelは、フォームを表示するときのフィールドの名前を指定
+super()は、親クラスのメソッドを呼び出すための関数
+cleaned.get()は、フォームのクリーンされたデータを取得するためのメソッドで、フォームのバリデーションが成功した後に、クリーンされたデータを辞書形式で返します。
+class Meta:は、モデルやフォームの動作、データベースの設定、表示名などを定義するメタデータクラスです。
+class Meta:の中に書く、modelは、フォームのもとになるモデルを指定する。fieldは、フォームに含めるフィールドを指定する。
+renderは、shortcut関数で、HTTPリクエストを受け取り、指定したテンプレートをレンダリングしてcontextのデータを差し込み、HttpResponseオブジェクトを返す関数。
+requestは、ユーザーがブラウザから送信したHTTPリクエストを表す。つまりリクエスト。
+render(request（HTTPリクエスト), '~/template.html'（requestに対して対応したURLにアクセスしたときに表示するテンプレート）,context(辞書形式でHTMLとPyに渡すデータ))
+class ~View(View):
+    def get(self, request):は、~ViewクラスがHTTP GETリクエストを受けとったときに呼ばれる処理。
+    def get(self, request, args, kwargs):は、~ViewクラスがHTTP GETリクエストを受けとったときに呼ばれる処理で、argsとkwargsはURLパターンからキャプチャ（）された引数を受け取るためのもの。
+バリデーションとは、入力データが特定の型や範囲、形式などのルールに従っているのかを検証すること。つまり検証のこと。
+postは、HTTP POSTリクエストを受け取り、バリデーションを行い、DBに保存する
+EmailVerificationTokenは、ユーザーがメールアドレスを確認するためのトークンを生成するためのモデルで、ユーザーとトークンを紐づけるための外部キーと、トークンの値を保存するフィールド
+create()は、モデルマネージャーメソッドで、モデルのインスタンスを作成して保存するメソッド。
+EmailVerificationToken.objectst.create(user=user, token=token)は、EmailVerificationTokenモデルのインスタンスを作成して保存するためのコード。
+    userとtokenは、EmailVerificationTokenモデルのフィールドで、ユーザーとトークンの値を保存するためのもの。
+ホスト名を含むURLを生成するためにはrequest.build_absolute_uri()を使う。これで、ホスト名を含む完全なURLを生成することができます。
+contribは、Djangoの強力な拡張をまとめたものです。settings.pyのINSTALLED_APPSに追加し、migrateすることで、Djangoの機能を拡張することができます。
+contribは単体では機能しないため、contrib.authやcontrib.admin、contrib.session、contrib.contenttype、contrib.message、contrib.staticfileがあります。
+contrib.authは、Djangoのユーザー認証フレームワーク。ログイン・アウト、パスワード管理、ユーザー権限などの機能を提供する。
+    機能として
+    1. ユーザーモデルの提供（Userモデル）。ユーザー名、パスワード、メールアドレスなどのフィールドを持つ。
+    2. 認証システム（authenticate()、login()、logout()）を提供する。ユーザーの認証やセッション管理を行う。
+    3. 認証ビュー（django.contrib.auth.urlsをインクルードすることで利用可能）。LoginView、LogoutCiew、PasswordChangeViewなどのビューを提供する。
+    4. アクセス制限のデコレ―タ（@login_required、@permission_requred、@LoginRequiredMixinなど）を提供する。未ログインユーザーのアクセスを制限するために使う。
+    5. パスワードハッシュ化。ユーザーのパスワードを安全に保存するために、ハッシュ化して保存する。
+    6. ユーザー権限とグループ管理。ユーザーに対して特定の権限（add,change,delete,viewなど）を付与したり、グループ分けして管理することが出来る。
+contrib.adminは、モデル定義から自動的に高機能な管理画面(CRUD)を生成するライブラリです。
+    1. モデルを作成し、admin.site.register(Model)で管理画面が自動生成される。
+    2. CRUD操作。データベースのCreate（作成）、Read（読み取り）、Update（更新）、Delete（削除）を管理画面から行うことができる。
+    3. ModelAdminクラスを使用して、一覧表示・検索機能・フィルター・編集画面のカスタマイズができるフォームがある。
+    4. 認証とアクセス制限。Djangoのユーザー認証システムと連動し、管理者権限をもつユーザーのみがアクセスできるようにすることができる。
+contrib.sessionsは、ユーザーごとのデータを一時的に保存・管理するためのフレームワークです。セッションは、ユーザーがサイトを訪れたときから離れるまでの間の一連のやりとりを管理するためのものです。
+    settions.pyのINSTALLED_APPSとMIDDLEWAREに追加することで、Djangoのセッション機能を有効にすることができます。request.sessionを使ってデータを操作する。
+    注意点としてデータベースに保存する際に、定期的にcleansessionsで古いデータを削除する必要がある。
+
+
+    1.サイト訪問者ごとのデータを保存・管理する。クライアント側にセッションIDを渡し、サーバー側でセッションIDに対応するデータを保存することで、ユーザーごとのデータを管理することができる。
+    2.データベース（django.contrib.sessions.models.Sessionを使用）やキャッシュ（django.contrib.sessions.backend.cacheを使用）など、複数のセッションストレージバックエンドをサポートする。
+    3.ユーザー認証（auth）と連動して、ログインからログアウトまでを管理。
+contrib.contenttypesは、プロジェクト内の全モデル情報をContentTypeモデルとして自動管理するフレームワークです。
+    1.自動でモデルを追跡する（django_content_typeテーブル）。プロジェクト内の全モデルの情報をContentTypeモデルとして自動管理する。
+    2.汎用リレーション（Generic Relations）を提供。通常の外部キー（ForeignKey）では、特定のモデルしかさせませんが、ContetTypeは、任意のモデルを参照することができ、GenericForeignKeyを使って、任意のモデルを参照することができる。
+    3.Djangoのユーザー認証システム(auth)の権限管理（Pemissions）と連動して、モデルごとに権限を管理することができる。
+contrib.messagesは、ユーザーの操作（フォーム送信、ログインなど）に対して、成功やエラーなどのフィードバックを提供するためのフレームワークです。
+    1.フラッシュメッセージの提供。一度表示されると消えるメッセージで、ユーザー操作に対して成功やエラーなどのフィードバックを提供するためのもの。
+    2レベル別メッセージ。5つのレベル（DEBUG、INFO、SUCCESS、WARNING、ERROR）を提供し、メッセージの重要度に応じて使い分けることができる。
+    3.テンプレートタグとフィルタ。テンプレートでメッセージを表示するためのテンプレートタグとフィルタを提供する。
+    settings.pyのMESSAGE_STORAGEで保存先の変更、MIDDLEWAREにMessageMiddlewareを追加することで、Djangoのメッセージ機能を有効にすることができます。
+    SuccessMessageMixinを使うと、成功メッセージを簡単に表示することができます。
+contrib.staticfilesは、プロジェクトの静的ファイル（CSS、JavaScript、画像など）を管理するためのフレームワークです。本番環境ではcollectstaticコマンドを使って、静的ファイルを一箇所に集める必要がある。
+    1. 各アプリのstaticフォルダにあるファイルを設定したStATIC_ROOTに集めるためのcollectstaticコマンドを提供する。
+    2. DEBUG=Trueのときに、開発サーバーが静的ファイルを自動で提供する機能を提供する。
+    3. 静的ファイルの検索パスを設定するためのSTATICFILES_DIRSや、静的ファイルのURLを設定するためのSTATIC_URLなどの設定を提供する。
+ユーザー認証のAuthenticationは、ユーザーの本人確認や権限管理を行う
+ModelFormは、定義したModel（DBのテーブル構造）をもとに、HTMLフォームを自動生成するクラス。forms.pyに定義する。Metaクラスにmodelとfieldsを指定して、views.pyでフォームをインスタンス化して、テンプレートに渡すことで、HTMLフォームを表示することができる。
+labelは、フォームのフィールドの表示名を指定するためのオプション
+widgetは、フォームのフィールドの入力方法を指定するためのオプション。forms.TextInputやforms.PasswordInputなどがある。
+Metaとは、モデルクラス内でテーブル名（db_table）や並び順(ordering)、管理画面の表示名(verbose_name)など、モデルのメタデータ（モデルの動作や表示に関する情報）を定義するためのクラスです。
+    ModelFormでのMetaクラスには、連携するモデルの指定(model)や、フォームに含めるフィールドの指定(fields)などを定義する。
+cleanは、フォームのバリデーションを行うメソッドで、cleaned_dateを使って、クリーン済みのデータを辞書形式で取得できる。
+super()は、親クラスのメソッドを呼び出すための関数。
+変数.get()は、辞書から指定した値を取り出すメソッド。値がなくてもエラーにならず、Noneを返す。
+commitは、データベースに対する一連の操作（トランザクション）を確定させ、データを物理的（DB）に保存する処理。
+    commit=Falseは、DBに保存する前に、フォームのインスタンスを返すためのオプション。これを使うと、フォームのインスタンスを取得して、保存前に追加の処理を行うことができます。
+    commit=Trueは、フォームのインスタンスをDBに保存するためのオプション。
+.set_passwordは、ユーザーのパスワードをハッシュ化して保存するためのメソッドで、Userモデルのインスタンス化したのちに、set_password()を呼び出して、パスワードをハッシュ化して保存することができます。
+    .set_password(self.cleaned_data['password'])は、フォームのクリーンされたデータ（self.cleaned_data）からpasswordを取り出して、set_password()にわたすことでパスワードをハッシュ化して保存する
+    ここでのselfは、フォームのインスタンス化したオブジェクトをさす。
+is_activeは、ユーザーがアクティブかどうかを示すフィールドで、メール認証が完了していないユーザーはis_active=Falseにして、ログインできないようにすることができます。
+is_email_verifiedは、ユーザーのメールアドレスが確認されているかどうかを示すフィールドで、完了したらTrueにして、メール認証が完了しているユーザーを区別することができます。
+verifyは、ユーザーがメールアドレスを確認するためのURLパターンで、ユーザーがメールに記載されたリンクをクリックしたときにアクセスされるURL
+verifiedは、ユーザーのメールアドレスが確認されているかどうかをしめすフィールド。
+decoratorは、関数やクラスの前に＠をつけて、関数やクラスの動作を変更するための物。例えば、@method_decorator()は、クラスベースのビューのメソッドにデコレーターを適用するためのデコレーター。
+GET.get()は、HTTP GETリクエストのクリエリクエストパラメータ（URL以降）を取得するためのメソッドで、URLに?key=valueの形式で付加されたパラメータを取得することができます。
+GET.get('q', '')は、HTTP GETリクエストのクエリパラメータから'q'というキーの値を取得するためのコードで、'q'が存在しない場合は''をデフォルトで返す。
+クエリセットとは、ORM（Object-Relational-Mapping）で、DBから取得したデータの集合を表すオブジェクトで、フィルタリングや並び替えなどの操作を行う。
+name__icontainsのこの書き方は、クエリセットのフィルタリングのための書き方で、nameはモデルのフィールド名、__は区切り、icontainsは部分一致で大文字小文字を区別しない検索を意味する。つまり、nameフィールドにqの値が部分的に含まれているかどうかを検索するたもの。
+icontainsの部分に区別を入れる場合、部分一致はcontainsを使う。完全一致はexactを使う。大文字小文字を区別しない完全一致はiexactを使う。
+
+
+
+
+
+
+    #}

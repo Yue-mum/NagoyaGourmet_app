@@ -1,0 +1,95 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}会員詳細 - {{ member.name }}{% endblock %}
+{% block page_title %}会員詳細{% endblock %}
+{% block nav_member %}active{% endblock %}
+
+{% block content %}
+
+<div class="card p-4" style="max-width:580px;">
+  <table class="table table-borderless">
+    <tr>
+      <th class="text-muted small" style="width:35%">ID</th>
+      <td>{{ member.pk }}</td>
+    </tr>
+    <tr>
+      <th class="text-muted small">氏名</th>
+      <td class="fw-bold">{{ member.name }}</td>
+    </tr>
+    <tr>
+      <th class="text-muted small">メールアドレス</th>
+      <td>{{ member.email }}</td>
+    </tr>
+    <tr>
+      <th class="text-muted small">電話番号</th>
+      <td>{{ member.phone|default:'-' }}</td>
+    </tr>
+    <tr>
+      <th class="text-muted small">会員種別</th>
+      <td>
+        {% if member.member_type == 1 %}
+        <span class="badge-paid">⭐ 有料会員</span>
+        {% else %}
+        <span class="badge-free">無料会員</span>
+        {% endif %}
+      </td>
+    </tr>
+    <tr>
+      <th class="text-muted small">利用状態</th>
+      <td>
+        {% if member.status == 0 %}
+        <span class="badge-active">有効</span>
+        {% else %}
+        <span class="badge-suspended">停止中</span>
+        {% endif %}
+      </td>
+    </tr>
+    <tr>
+      <th class="text-muted small">メール認証</th>
+      <td>
+        {% if member.is_email_verified %}
+        <span class="badge-active">認証済み</span>
+        {% else %}
+        <span class="badge-suspended">未認証</span>
+        {% endif %}
+      </td>
+    </tr>
+    <tr>
+      <th class="text-muted small">登録日</th>
+      <td>{{ member.date_joined|date:"Y年n月j日" }}</td>
+    </tr>
+  </table>
+
+  <!-- ステータス変更ボタン -->
+  <div class="d-flex gap-2 mt-3">
+    <form method="post">
+      {% csrf_token %}
+      {% if member.status == 0 %}
+      <!-- 有効 → 停止ボタン -->
+      <button
+        type="submit"
+        name="action"
+        value="suspend"
+        class="btn btn-danger btn-sm"
+      >
+        利用停止にする
+      </button>
+      {% else %}
+      <!-- 停止中 → 解除ボタン -->
+      <button
+        type="submit"
+        name="action"
+        value="activate"
+        class="btn btn-success btn-sm"
+      >
+        停止を解除する
+      </button>
+      {% endif %}
+    </form>
+    <a href="{% url 'admin_panel:member_list' %}"
+       class="btn btn-outline-secondary btn-sm">
+      ← 一覧へ
+    </a>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}カード情報 - 名古屋グルメ金鯱{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h2 class="fw-bold mb-4">💳 クレジットカード情報</h2>
+    <div class="card p-4">
+      {% if card %}
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <div style="font-size:2.5rem;">💳</div>
+        <div>
+          <div class="fw-bold">
+            {{ card.brand }} **** **** **** {{ card.card_last4 }}
+          </div>
+          <div class="text-muted small">
+            有効期限: {{ card.exp_month }}/{{ card.exp_year }}
+          </div>
+        </div>
+      </div>
+      <a href="{% url 'payments:card_register' %}" class="btn btn-outline-secondary btn-sm">
+        カード情報を更新する
+      </a>
+      {% else %}
+      <p class="text-muted">登録済みのカード情報はありません。</p>
+      <a href="{% url 'payments:plan' %}" class="btn btn-warning">
+        有料会員に登録する
+      </a>
+      {% endif %}
+
+      <a href="{% url 'mypage:top' %}" class="btn btn-outline-secondary btn-sm mt-3">
+        マイページに戻る
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

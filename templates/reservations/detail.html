@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}予約詳細 - 名古屋グルメ金鯱{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h2 class="fw-bold mb-4">予約詳細</h2>
+    <div class="card p-4">
+      <table class="table table-borderless">
+        <tr>
+          <th class="text-muted small" style="width:35%">店舗</th>
+          <td>
+            <a href="{% url 'shops:detail' reservation.shop.pk %}"
+               class="fw-bold text-decoration-none">
+              {{ reservation.shop.name }}
+            </a>
+          </td>
+        </tr>
+        <tr>
+          <th class="text-muted small">来店日時</th>
+          <td>{{ reservation.reserved_at|date:"Y年n月j日（D） H:i" }}</td>
+        </tr>
+        <tr>
+          <th class="text-muted small">人数</th>
+          <td>{{ reservation.people_count }}名</td>
+        </tr>
+        <tr>
+          <th class="text-muted small">ご要望</th>
+          <td>{{ reservation.request_note|default:'-' }}</td>
+        </tr>
+        <tr>
+          <th class="text-muted small">ステータス</th>
+          <td>
+            <span class="badge
+              {% if reservation.status == 0 %}bg-success
+              {% elif reservation.status == 1 %}bg-danger
+              {% else %}bg-secondary{% endif %}">
+              {{ reservation.get_status_display }}
+            </span>
+          </td>
+        </tr>
+      </table>
+
+      <div class="d-flex gap-2 mt-2">
+        <!-- 予約中の場合だけキャンセルボタンを表示 -->
+        {% if reservation.status == 0 %}
+        <button
+          class="btn btn-outline-danger btn-sm"
+          data-bs-toggle="modal"
+          data-bs-target="#cancelModal"
+        >
+          キャンセルする
+        </button>
+        {% endif %}
+        <a href="{% url 'reservations:list' %}"
+           class="btn btn-outline-secondary btn-sm">
+          予約一覧へ
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- キャンセル確認モーダル -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">キャンセル確認</h5>
+      </div>
+      <div class="modal-body">
+        この予約をキャンセルしますか？<br>
+        キャンセル後は元に戻せません。
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">戻る</button>
+        <form method="post" action="{% url 'reservations:cancel' reservation.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">
+            キャンセル確定
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

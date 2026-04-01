@@ -1,0 +1,148 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}売上集計{% endblock %}
+{% block page_title %}売上集計{% endblock %}
+{% block nav_sales %}active{% endblock %}
+
+{% block content %}
+
+<!-- 年月セレクトボックス -->
+<form method="get" class="d-flex gap-2 align-items-center mb-4">
+  <select name="year" class="form-select" style="width:auto;">
+    {% for y in years %}
+    <option value="{{ y }}" {% if y == year %}selected{% endif %}>
+      {{ y }}年
+    </option>
+    {% endfor %}
+  </select>
+
+  <select name="month" class="form-select" style="width:auto;">
+    {% for m in months %}
+    <option value="{{ m }}" {% if m == month %}selected{% endif %}>
+      {{ m }}月
+    </option>
+    {% endfor %}
+  </select>
+
+  <button type="submit" class="btn btn-sm"
+          style="background:#c8952a; color:#fff;">
+    表示
+  </button>
+
+  <span class="text-muted small ms-2">
+    {{ year }}年{{ month }}月 の集計
+  </span>
+</form>
+
+
+<!-- KPI カード -->
+<div class="row g-3 mb-4">
+
+  <div class="col-6 col-md-3">
+    <div class="card stat-card p-3">
+      <div class="text-muted small mb-1">月間総売上</div>
+      <div class="fw-bold fs-4" style="color:#c8952a;">
+        ¥{{ total_sales|floatformat:0 }}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <div class="card stat-card p-3">
+      <div class="text-muted small mb-1">総会員数</div>
+      <div class="fw-bold fs-4">
+        {{ total_users }}
+        <span class="fs-6 text-muted">人</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <div class="card p-3"
+         style="border-left: 4px solid #5dcaa5 !important;">
+      <div class="text-muted small mb-1">無料 / 有料会員</div>
+      <div class="fw-bold fs-5">
+        {{ free_users }}
+        <span class="text-muted small">人</span>
+        /
+        <span style="color:#c8952a;">{{ paid_users }}</span>
+        <span class="text-muted small">人</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <div class="card p-3"
+         style="border-left: 4px solid #afa9ec !important;">
+      <div class="text-muted small mb-1">店舗数 / 予約数</div>
+      <div class="fw-bold fs-5">
+        {{ shop_count }}
+        <span class="text-muted small">店舗</span>
+        /
+        {{ reservation_count }}
+        <span class="text-muted small">件</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- 決済一覧テーブル -->
+<div class="card">
+  <div class="card-header bg-white fw-bold py-3">
+    決済状況（{{ year }}年{{ month }}月）
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>会員名</th>
+          <th>メールアドレス</th>
+          <th>金額</th>
+          <th>状態</th>
+          <th>決済日時</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in payments %}
+        <tr>
+          <td class="small fw-bold">{{ p.user.name }}</td>
+          <td class="small text-muted">{{ p.user.email }}</td>
+          <td class="small">¥{{ p.amount }}</td>
+          <td>
+            {% if p.status == 0 %}
+            <span class="badge-active">成功</span>
+            {% else %}
+            <span class="badge-suspended">失敗</span>
+            {% endif %}
+          </td>
+          <td class="small text-muted">
+            {{ p.paid_at|date:"Y/m/d H:i" }}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="text-center text-muted py-4">
+            この月の決済データはありません
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 合計行 -->
+  {% if payments %}
+  <div class="card-footer bg-white d-flex justify-content-end">
+    <span class="text-muted small me-3">
+      {{ payments.count }}件
+    </span>
+    <span class="fw-bold">
+      合計: ¥{{ total_sales|floatformat:0 }}
+    </span>
+  </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}

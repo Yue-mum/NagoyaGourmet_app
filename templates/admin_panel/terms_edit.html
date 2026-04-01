@@ -1,0 +1,36 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% load widget_tweaks %}
+{% block title %}利用規約編集{% endblock %}
+{% block page_title %}利用規約編集{% endblock %}
+{% block nav_service %}active{% endblock %}
+
+{% block content %}
+<div class="card p-4" style="max-width:800px;">
+  <p class="text-muted small mb-3">
+    ここで編集した利用規約は会員登録ページに表示されます。
+  </p>
+  <form method="post">
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <label class="form-label small fw-bold">利用規約</label>
+      {{ form.terms|add_class:"form-control"|attr:"rows:20" }}
+      {% if form.terms.errors %}
+      <div class="text-danger small mt-1">
+        {{ form.terms.errors|join:", " }}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn" style="background:#c8952a; color:#fff;">
+        更新する
+      </button>
+      <a href="{% url 'admin_panel:service' %}"
+         class="btn btn-outline-secondary">
+        キャンセル
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

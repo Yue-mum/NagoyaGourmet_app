@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Email Verification</title>
+</head>
+<body>
+    <h1>Email Verification</h1>
+    {% if verified %}
+        <p>Your email has been verified.</p>
+        {% if user %}
+            <p>Welcome, {{ user.name }}.</p>
+        {% endif %}
+    {% elif invalid %}
+        <p>The provided token is invalid or expired.</p>
+    {% else %}
+        <p>Unable to verify the email.</p>
+    {% endif %}
+    <p><a href="{% url 'accounts:login' %}">Go to login</a></p>
+</body>
+</html>

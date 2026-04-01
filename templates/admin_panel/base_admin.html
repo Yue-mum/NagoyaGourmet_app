@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  {% load static %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}管理画面{% endblock %} - 名古屋グルメ金鯱</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    /* ===== サイドバー ===== */
+    .sidebar {
+      width: 220px;
+      min-height: 100vh;
+      background: #1a1a1a;
+      position: fixed;
+      top: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+    .sidebar-brand {
+      padding: 1.25rem 1rem;
+      border-bottom: 2px solid #c8952a;
+      color: #c8952a;
+      font-weight: 700;
+      font-size: .95rem;
+      line-height: 1.4;
+    }
+    .admin-logo-icon {
+      width: 1.05em;
+      height: 1.05em;
+      object-fit: contain;
+      vertical-align: -0.1em;
+      margin-right: .2rem;
+    }
+    .sidebar-brand small {
+      display: block;
+      color: #888;
+      font-size: .7rem;
+      font-weight: 400;
+    }
+    .sidebar-section {
+      padding: .6rem 1rem .2rem;
+      font-size: .68rem;
+      color: #666;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .sidebar .nav-link {
+      color: #adb5bd;
+      padding: .5rem 1rem;
+      font-size: .88rem;
+      border-radius: 6px;
+      margin: .1rem .5rem;
+      transition: background .15s, color .15s;
+    }
+    .sidebar .nav-link:hover,
+    .sidebar .nav-link.active {
+      background: rgba(200, 149, 42, .15);
+      color: #c8952a;
+    }
+    .sidebar .nav-link i {
+      width: 18px;
+      margin-right: 6px;
+    }
+    /* ===== メインコンテンツ ===== */
+    .main-content {
+      margin-left: 220px;
+      padding: 1.5rem 2rem;
+      min-height: 100vh;
+      background: #f4f4f2;
+    }
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid #e9e9e7;
+      padding: .75rem 1.5rem;
+      margin: -1.5rem -2rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .topbar-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    /* ===== テーブル ===== */
+    .table th {
+      font-size: .78rem;
+      color: #6c757d;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    /* ===== バッジ ===== */
+    .badge-paid      { background: #f0e8d5; color: #c8952a;   font-size: .75rem; padding: 3px 10px; border-radius: 99px; font-weight: 700; }
+    .badge-free      { background: #e9ecef; color: #6c757d;   font-size: .75rem; padding: 3px 10px; border-radius: 99px; }
+    .badge-active    { background: #d1f0e0; color: #0a6640;   font-size: .75rem; padding: 3px 10px; border-radius: 99px; }
+    .badge-suspended { background: #fde8e8; color: #c0392b;   font-size: .75rem; padding: 3px 10px; border-radius: 99px; }
+    .badge-open      { background: #e1f5ee; color: #085041;   font-size: .75rem; padding: 3px 10px; border-radius: 99px; }
+    .badge-closed    { background: #f1efe8; color: #5f5e5a;   font-size: .75rem; padding: 3px 10px; border-radius: 99px; }
+    /* ===== カード ===== */
+    .stat-card {
+      border-left: 4px solid #c8952a !important;
+    }
+  </style>
+
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+<!-- ===== サイドバー ===== -->
+<nav class="sidebar">
+
+  <div class="sidebar-brand">
+    <img src="{% static 'img/金鯱.png' %}" alt="金鯱ロゴ" class="admin-logo-icon"> 名古屋グルメ金鯱
+    <small>ADMIN PANEL</small>
+  </div>
+
+  <ul class="nav flex-column mt-2 flex-grow-1">
+
+    <div class="sidebar-section">店舗</div>
+    <li class="nav-item">
+      <a class="nav-link {% block nav_shop %}{% endblock %}"
+         href="{% url 'admin_panel:shop_list' %}">
+        <i class="bi bi-shop"></i>店舗一覧
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% block nav_shop_new %}{% endblock %}"
+         href="{% url 'admin_panel:shop_create' %}">
+        <i class="bi bi-plus-circle"></i>新規登録
+      </a>
+    </li>
+
+    <div class="sidebar-section mt-2">会員</div>
+    <li class="nav-item">
+      <a class="nav-link {% block nav_member %}{% endblock %}"
+         href="{% url 'admin_panel:member_list' %}">
+        <i class="bi bi-people"></i>会員一覧
+      </a>
+    </li>
+
+    <div class="sidebar-section mt-2">カテゴリ</div>
+    <li class="nav-item">
+      <a class="nav-link {% block nav_category %}{% endblock %}"
+         href="{% url 'admin_panel:category_list' %}">
+        <i class="bi bi-tags"></i>カテゴリ管理
+      </a>
+    </li>
+
+    <div class="sidebar-section mt-2">売上</div>
+    <li class="nav-item">
+      <a class="nav-link {% block nav_sales %}{% endblock %}"
+         href="{% url 'admin_panel:sales' %}">
+        <i class="bi bi-bar-chart"></i>売上集計
+      </a>
+    </li>
+
+    <div class="sidebar-section mt-2">設定</div>
+    <li class="nav-item">
+      <a class="nav-link {% block nav_service %}{% endblock %}"
+         href="{% url 'admin_panel:service' %}">
+        <i class="bi bi-gear"></i>サービス管理
+      </a>
+    </li>
+
+  </ul>
+
+  <!-- サイドバー下部 -->
+  <div class="p-3 border-top border-secondary">
+    <a href="{% url 'shops:list' %}"
+       class="nav-link text-muted small mb-1">
+      <i class="bi bi-box-arrow-left"></i>サイトを見る
+    </a>
+    <form method="post" action="{% url 'accounts:logout' %}">
+      {% csrf_token %}
+      <button type="submit"
+              class="nav-link text-muted small border-0 bg-transparent w-100 text-start">
+        <i class="bi bi-power"></i>ログアウト
+      </button>
+    </form>
+  </div>
+
+</nav>
+
+
+<!-- ===== メインコンテンツ ===== -->
+<div class="main-content">
+
+  <!-- トップバー -->
+  <div class="topbar">
+    <span class="topbar-title">{% block page_title %}{% endblock %}</span>
+    <span class="text-muted small">
+      <i class="bi bi-person-circle me-1"></i>{{ user.name }}（管理者）
+    </span>
+  </div>
+
+  <!-- フラッシュメッセージ -->
+  {% if messages %}
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show mb-3">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <!-- ページ固有のコンテンツ -->
+  {% block content %}{% endblock %}
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
