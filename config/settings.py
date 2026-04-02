@@ -30,7 +30,6 @@ load_dotenv(BASE_DIR / '.env')
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-change-me')
-print(SECRET_KEY)
 #DEBUGモードを.envから取得。見つからない場合はTrueを使用。文字列'False'はFalseに変換
 DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
 
